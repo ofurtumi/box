@@ -1,0 +1,10 @@
+{
+  "name": "hinged-box-generator",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node serve.mjs",
+    "build": "node build.mjs",
+    "verify": "sh verify/verify.sh && sh verify/verify_box.sh"
+  }
+}

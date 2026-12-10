@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hinged box generator</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.min.js" } }
+  </script>
+</head>
+<body>
+  <aside class="panel">
+    <header>
+      <h1>Hinged box generator</h1>
+    </header>
+
+    <form id="controls" autocomplete="off">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" data-mode="size">Box size</button>
+        <button type="button" role="tab" data-mode="mtg">MTG cards</button>
+      </div>
+
+      <section data-panel="size">
+        <h2>Inside size</h2>
+        <label class="row">
+          <span>Width</span>
+          <input type="number" name="size_w" min="21" max="200" step="0.5">
+          <span class="unit">mm</span>
+        </label>
+        <label class="row">
+          <span>Length</span>
+          <input type="number" name="size_l" min="20" max="400" step="0.5">
+          <span class="unit">mm</span>
+        </label>
+        <label class="row">
+          <span>Height</span>
+          <input type="number" name="size_h" min="41" max="250" step="0.5">
+          <span class="unit">mm</span>
+        </label>
+      </section>
+
+      <section>
+        <h2 data-panel="mtg">Cards</h2>
+        <label class="row">
+          <span>Compartments</span>
+          <input type="range" name="compartments" min="1" max="4" step="1">
+          <output data-for="compartments"></output>
+        </label>
+      </section>
+
+      <section data-panel="mtg" class="flush">
+        <label class="row">
+          <span>Cards per compartment</span>
+          <input type="range" name="cards" min="32" max="120" step="1">
+          <output data-for="cards"></output>
+        </label>
+        <label class="row">
+          <span>Sleeves</span>
+          <select name="sleeve">
+            <option value="0.32" data-w="65" data-h="89">Unsleeved</option>
+            <option value="0.66" data-w="68" data-h="92">Single sleeved</option>
+            <option value="0.8" data-w="68" data-h="92">Double sleeved</option>
+            <option value="custom">Custom</option>
+          </select>
+        </label>
+        <label class="row">
+          <span>Thickness per card</span>
+          <input type="number" name="card_t" min="0.2" max="1.5" step="0.01">
+          <span class="unit">mm</span>
+        </label>
+      </section>
+
+      <section>
+        <h2>Extras</h2>
+        <label class="check" data-panel="mtg">
+          <input type="checkbox" name="pouch_on">
+          <span>Dice compartment</span>
+        </label>
+        <label class="row" id="pouch-row">
+          <span>Dice compartment length</span>
+          <input type="range" name="pouch_len" min="15" max="80" step="1">
+          <output data-for="pouch_len" data-unit=" mm"></output>
+        </label>
+        <label class="check">
+          <input type="checkbox" name="side_ribs">
+          <span>Ribs on the long sides</span>
+        </label>
+      </section>
+
+      <section data-panel="mtg">
+        <h2>Compartment size</h2>
+        <label class="row">
+          <span>Width</span>
+          <input type="number" name="card_w" min="40" max="120" step="0.5">
+          <span class="unit">mm</span>
+        </label>
+        <label class="row">
+          <span>Height</span>
+          <input type="number" name="card_h" min="50" max="150" step="0.5">
+          <span class="unit">mm</span>
+        </label>
+        <p class="hint">Set by the sleeve choice: the card size plus 2 mm in width and 1 mm in height. Change it for other cards.</p>
+      </section>
+
+      <section>
+        <h2>Preview</h2>
+        <label class="row">
+          <span>Open lid</span>
+          <input type="range" name="open" min="0" max="180" step="1">
+          <output data-for="open" data-unit="°"></output>
+        </label>
+      </section>
+    </form>
+
+    <section class="summary">
+      <p id="status" role="status"></p>
+      <dl id="stats"></dl>
+    </section>
+
+    <section class="downloads">
+      <h2>Download STL</h2>
+      <div class="buttons">
+        <button type="button" data-part="bottom">Bottom</button>
+        <button type="button" data-part="top">Lid</button>
+        <button type="button" data-part="clip">Clip</button>
+      </div>
+      <p class="hint">Parts come out oriented for printing, no supports needed.</p>
+      <button type="button" id="reset" class="quiet">Reset to the original box</button>
+    </section>
+  </aside>
+
+  <main>
+    <div id="viewer"></div>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

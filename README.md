@@ -17,6 +17,7 @@ web app to size it. It started as an MTG deck box modelled in Blender
     npm run dev      # serve the app at http://127.0.0.1:8765/web/
     npm run build    # assemble the static site in dist/
     npm run verify   # needs Blender and OpenSCAD installed
+    npm run verify:swing   # checks the lid closes over a full box
 
 ## Hardware
 

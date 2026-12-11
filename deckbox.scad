@@ -11,8 +11,8 @@ compartments = 2;
 inside_width = 0;
 // Inside length of one compartment (sleeved card width plus slack)
 card_w = 68;
-// Inside height (sleeved card height plus slack)
-card_h = 92;
+// Inside height (sleeved card height plus slack; sleeves measure 92.5)
+card_h = 93.5;
 
 /* [Cards] */
 // Sleeved cards per compartment
@@ -42,6 +42,9 @@ rim = 2;
 rim_h = 3;
 // Skirt on the lid that overlaps the bottom
 lip = 1;
+// Extra lid length at the latch end, so that full-height contents clear the
+// closing lid; -1 works it out
+swing_gap = -1;
 // Decorative ribs on the long sides
 side_ribs = true;
 side_rib_w = 2.5;
@@ -56,10 +59,20 @@ flare_x = side_wall;
 flare_y = end_wall - 0.2;
 // Hinge blocks keep at least this far from the box corner
 block_margin = 6;
+// Spare room on top of the worked-out swing gap, for contents leaning over
+swing_margin = 0.5;
 
 inner_x = inside_width > 0 ? inside_width : cards * card_t;
-inner_y = compartments * card_w + (compartments - 1) * divider
-        + (pouch > 0 ? pouch + divider : 0);
+// Length of the bottom's cavity, where the contents stand
+slot_y = compartments * card_w + (compartments - 1) * divider
+       + (pouch > 0 ? pouch + divider : 0);
+// The lid swings down in an arc, so its latch-end wall would hit the top
+// corner of anything standing against the bottom's latch-end wall. The lid's
+// cavity is longer by this much and the bottom's wall thicker to match.
+latch_gap = swing_gap >= 0 ? swing_gap
+  : ceil((hl_swing_gap(slot_y + end_wall, lid_h - roof_t) + swing_margin) * 10) / 10;
+// Length of the lid's cavity
+inner_y = slot_y + latch_gap;
 outer_x = inner_x + 2 * side_wall;
 outer_y = inner_y + 2 * end_wall;
 drop = card_h - (lid_h - roof_t) + floor_t;
@@ -123,22 +136,23 @@ module shell(h, rib_shift = 0) {
   side_rib_set(h, rib_shift);
 }
 
-// Cavity mouth, widest at the seam.
-module mouth() {
+// Cavity mouth, widest at the seam. gap is how far the cavity below it stops
+// short of the lid's at the latch end.
+module mouth(gap = 0) {
   hull() {
     translate([0, 0, -0.001]) linear_extrude(0.002)
       square([inner_x + 2 * flare_x, inner_y + 2 * flare_y], center = true);
-    translate([0, 0, -rim_h]) linear_extrude(0.001)
-      square([inner_x, inner_y], center = true);
+    translate([0, gap / 2, -rim_h]) linear_extrude(0.001)
+      square([inner_x, inner_y - gap], center = true);
   }
 }
 
-// Start of each compartment along Y, measured from the latch-end inner wall.
-function compartment_y(i) = i * (card_w + divider);
+// Start of each compartment along Y, measured from the latch end of the lid's cavity.
+function compartment_y(i) = latch_gap + i * (card_w + divider);
 
 module bottom_cavity() {
   depth = drop - floor_t;
-  mouth();
+  mouth(latch_gap);
   translate([-inner_x / 2, -inner_y / 2, -depth]) {
     for (i = [0 : compartments - 1])
       translate([0, compartment_y(i), 0]) cube([inner_x, card_w, depth]);

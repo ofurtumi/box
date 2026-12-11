@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "node serve.mjs",
     "build": "node build.mjs",
-    "verify": "sh verify/verify.sh && sh verify/verify_box.sh"
+    "verify": "sh verify/verify.sh && sh verify/verify_box.sh",
+    "verify:swing": "sh verify/swing.sh"
   }
 }

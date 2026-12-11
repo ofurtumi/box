@@ -66,6 +66,13 @@ hl_fn = 128;
 // Thickest seam rim the hinge clears (1 mm to the swinging knuckle)
 function hl_max_rim() = hl_pin_offset - hl_knuckle_r - 1;
 
+// How much longer the lid's cavity must be than the bottom's at the end away
+// from the hinge, so that contents standing `height` above the seam clear the
+// closing lid. `reach` runs from the outer face of the hinge wall to the far
+// inside wall of the bottom.
+function hl_swing_gap(reach, height) =
+  let (r = reach + hl_pin_offset) sqrt(r * r + height * height) - r;
+
 function _hl_side_x0() = hl_mid_w / 2 + hl_gap;
 function _hl_arc(c, r, a0, a1) =
   let (n = max(2, ceil(abs(a1 - a0) / 360 * hl_fn)))
